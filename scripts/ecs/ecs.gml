@@ -32,7 +32,7 @@ function query(_component_types, _with = [], _without = []) {
         if (!_failed) {
             for (var _component_index = 0; _component_index < array_length(_component_types); _component_index++) {
                 var _component_type = _component_types[_component_index];
-                var _component_struct = component_map[$ _component_type];
+                var _component_struct = component_map[$ script_get_name(_component_type)]
     
                 if (_component_struct != undefined) {
                     array_push(_found_components, _component_struct);
@@ -55,7 +55,7 @@ function has_all_components(_object, _component_types) {
     with (_object) {
         for (var _component_index = 0; _component_index < array_length(_component_types); _component_index++) {
             var _component_type = _component_types[_component_index];
-            var _component_struct = component_map[$ _component_type];
+            var _component_struct = component_map[$ script_get_name(_component_type)]
     
             if (_component_struct == undefined) {
                 return false;
@@ -69,7 +69,7 @@ function has_any_components(_object, _component_types) {
     with (_object) {
         for (var _component_index = 0; _component_index < array_length(_component_types); _component_index++) {
             var _component_type = _component_types[_component_index];
-            var _component_struct = component_map[$ _component_type];
+            var _component_struct = component_map[$ script_get_name(_component_type)]
     
             if (_component_struct != undefined) {
                 return true;
