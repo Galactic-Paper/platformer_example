@@ -1,10 +1,24 @@
 
 
-
+// ---- Input ----
+var _controlled_query = query([Velocity2D, Controlled]);
+array_foreach(_controlled_query, function(_entity) {
+    var _jump_force = 300.0;
+    var _movement_speed = 200.0;
+    
+    var _velocity_vector = _entity[1].vector;
+    
+    var _input = keyboard_get_input_vector(ord("A"), ord("D"), ord("W"), ord("S"));
+    _velocity_vector.x = _input.x * _movement_speed;
+    
+    if (keyboard_check_pressed(vk_space)) {
+        _velocity_vector.y = -_jump_force;
+    }
+});
 
 
 // ---- Apply gravity ----
-var _velocity_query = query([Velocity2D]);
+var _velocity_query = query([Velocity2D], [], [Floating]);
 array_foreach(_velocity_query, function(_entity) {
     var _velocity_vector = _entity[1].vector;
     
@@ -26,6 +40,14 @@ array_foreach(_position_and_velocity_query, function(_entity) {
             }
             
             _velocity_vector.y = 0.0;
+        }
+        
+        if (place_meeting(_position_vector.x + _velocity_vector.x * DELTA_SECONDS, _position_vector.y, p_collider)) {
+            while (!place_meeting(_position_vector.x + sign(_velocity_vector.x), _position_vector.y, p_collider)) {
+                _position_vector.x += sign(_velocity_vector.x);
+            }
+            
+            _velocity_vector.x = 0.0;
         }
     }
     
