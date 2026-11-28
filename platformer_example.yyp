@@ -28,6 +28,7 @@
   },
   "name":"platformer_example",
   "resources":[
+    {"id":{"name":"o_game_processor","path":"objects/o_game_processor/o_game_processor.yy",},},
     {"id":{"name":"o_player","path":"objects/o_player/o_player.yy",},},
     {"id":{"name":"p_collider","path":"objects/p_collider/p_collider.yy",},},
     {"id":{"name":"p_entity","path":"objects/p_entity/p_entity.yy",},},
