@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"globals_general",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"globals_general",
+  "parent":{
+    "name":"scripts",
+    "path":"folders/scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
