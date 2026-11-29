@@ -6,9 +6,32 @@ function Component(_data) constructor {
 }
 
 
+// --- Misc ---
+function Shooter(_data) : Component(_data) constructor {
+    cooldown = _data.cooldown;
+    direction = _data.direction;
+    elapsed = 0.0;
+    object = _data.object;
+        
+    static shoot = function(_x, _y) {
+        instance_create_depth(_x, _y, 0, object);
+    }
+}
+
+function Jumper(_data) : Component(_data) constructor {
+    max_jumps = _data.max_jumps;
+    current_jumps = max_jumps;
+}
+
+function DestroyOnCollision(_data) : Component(_data) constructor {
+    
+}
+
+
 // --- Flags ---
-function Controlled(_data) : Component(_data) constructor {}
-function Floating(_data) : Component(_data) constructor {}
+function Flag() constructor {}
+function Controlled() : Flag() constructor {}
+function Floating() : Flag() constructor {}
 
 // --- Vectors ---
 function Position2D(_data) : Component(_data) constructor {
@@ -18,7 +41,6 @@ function Position2D(_data) : Component(_data) constructor {
 function Velocity2D(_data) : Component(_data) constructor {
     vector = new vec2(_data.x, _data.y);
 }
-
 
 
 // --- Ultility ---

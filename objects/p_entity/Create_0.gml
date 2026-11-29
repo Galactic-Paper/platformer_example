@@ -2,3 +2,7 @@ component_map = {};
 function insert_component(_component_type, _data) {
     component_map[$ script_get_name(_component_type)] = new _component_type(_data);
 }
+
+function insert_flag(_component_type) {
+    component_map[$ script_get_name(_component_type)] = new _component_type();
+}

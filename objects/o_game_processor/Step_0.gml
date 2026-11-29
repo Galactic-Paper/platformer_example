@@ -1,13 +1,14 @@
 
 
 // ---- Input ----
-var _controlled_query = query([Velocity2D, Position2D], [Controlled]);
+var _controlled_query = query([Velocity2D, Position2D, Shooter], [Controlled]);
 array_foreach(_controlled_query, function(_entity) {
     var _jump_force = 300.0;
     var _movement_speed = 200.0;
     
     var _velocity_vector = _entity[1].vector;
     var _position_vector = _entity[2].vector;
+    var _shooter = _entity[3];
     
     var _input = keyboard_get_input_vector(ord("A"), ord("D"), ord("W"), ord("S"));
     _velocity_vector.x = _input.x * _movement_speed;
@@ -16,9 +17,10 @@ array_foreach(_controlled_query, function(_entity) {
         _velocity_vector.y = -_jump_force;
     }
     
-    if (keyboard_check_pressed(ord("W"))) {
-        instance_create_depth(_position_vector.x, _position_vector.y, 0, o_projectile);
+    if ( keyboard_check_pressed(ord("W"))) {
+        _shooter.shoot(_position_vector.x, _position_vector.y);
     }
+    
 });
 
 
