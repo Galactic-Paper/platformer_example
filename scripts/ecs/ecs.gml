@@ -1,37 +1,45 @@
-// TODO: Thinking about it
 
-
-function Component(_data) constructor {
-    
-}
+function Component(_data) constructor {}
 
 
 // --- Misc ---
 function Shooter(_data) : Component(_data) constructor {
     cooldown = _data.cooldown;
+    
     direction = _data.direction;
+    shoot_force = _data.shoot_force;
+    
     elapsed = 0.0;
     object = _data.object;
-        
-    static shoot = function(_x, _y) {
-        instance_create_depth(_x, _y, 0, object);
-    }
+    
+    wants_to_shoot = false;
+    shot_this_frame = false;
 }
 
 function Jumper(_data) : Component(_data) constructor {
+    jump_force = _data.jump_force;
     max_jumps = _data.max_jumps;
+    
     current_jumps = max_jumps;
+    wants_to_jump = false;
 }
 
 function DestroyOnCollision(_data) : Component(_data) constructor {
-    
+    collision_against = _data.collision_against;
 }
 
+
+function Lifetime(_data) : Component(_data) constructor {
+    maximum = _data.maximum;
+    elapsed = 0.0;
+}
 
 // --- Flags ---
 function Flag() constructor {}
 function Controlled() : Flag() constructor {}
 function Floating() : Flag() constructor {}
+function Recoil() : Flag() constructor {}
+
 
 // --- Vectors ---
 function Position2D(_data) : Component(_data) constructor {

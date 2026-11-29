@@ -1,7 +1,7 @@
 
 
 // ---- Input ----
-var _controlled_query = query([Velocity2D, Position2D, Shooter], [Controlled]);
+var _controlled_query = query([Velocity2D, Position2D, Shooter, Jumper], [Controlled]);
 array_foreach(_controlled_query, function(_entity) {
     var _jump_force = 300.0;
     var _movement_speed = 200.0;
@@ -9,18 +9,70 @@ array_foreach(_controlled_query, function(_entity) {
     var _velocity_vector = _entity[1].vector;
     var _position_vector = _entity[2].vector;
     var _shooter = _entity[3];
+    var _jumper = _entity[4];
     
     var _input = keyboard_get_input_vector(ord("A"), ord("D"), ord("W"), ord("S"));
     _velocity_vector.x = _input.x * _movement_speed;
     
-    if (keyboard_check_pressed(vk_space)) {
-        _velocity_vector.y = -_jump_force;
+    _jumper.wants_to_jump = keyboard_check_pressed(vk_space);
+    
+    _shooter.wants_to_shoot = keyboard_check(ord("W"));
+});
+
+var _jumper_query = query([Jumper, Velocity2D]);
+array_foreach(_jumper_query, function(_entity) {
+    var _jumper = _entity[1];
+    var _velocity = _entity[2];
+    
+    with (_entity[0]) {
+        if (place_meeting(x, y + 1, p_collider)) {
+            _jumper.current_jumps = _jumper.max_jumps;
+        }
     }
     
-    if ( keyboard_check_pressed(ord("W"))) {
-        _shooter.shoot(_position_vector.x, _position_vector.y);
+    if (_jumper.wants_to_jump and _jumper.current_jumps > 0) {
+        _jumper.current_jumps -= 1;
+        _velocity.vector.y = -_jumper.jump_force;
     }
     
+});
+
+var _shooter_query = query([Shooter, Position2D]);
+array_foreach(_shooter_query, function(_entity) {
+    var _shooter = _entity[1];
+    var _position = _entity[2];
+    
+    _shooter.shot_this_frame = false;
+    
+    _shooter.elapsed += DELTA_SECONDS;
+    if (_shooter.wants_to_shoot and _shooter.elapsed >= _shooter.cooldown) {
+        instance_create_depth(_position.vector.x, _position.vector.y, 0, _shooter.object);
+        _shooter.elapsed = 0.0;
+        
+        _shooter.shot_this_frame = true;
+    }
+});
+
+
+var _recoil_query = query([Shooter, Velocity2D], [Recoil]);
+array_foreach(_recoil_query, function(_entity) {
+    var _shooter = _entity[1];
+    var _velocity = _entity[2];
+    
+    if (_shooter.shot_this_frame) {
+        var _recoil_vector = new vec2(-cos(_shooter.direction) * _shooter.shoot_force, -sin(_shooter.direction) * _shooter.shoot_force);
+        
+        _velocity.vector = _velocity.vector.add(_recoil_vector.multiply_by_scalar(0.5));
+    }
+});
+
+var _lifetime_query = query([Lifetime]);
+array_foreach(_lifetime_query, function(_entity) {
+    var _lifetime = _entity[1];
+    
+    _lifetime.elapsed += DELTA_SECONDS;
+    if (_lifetime.elapsed < _lifetime.maximum) { return; }
+    instance_destroy(_entity[0]);
 });
 
 
@@ -41,12 +93,15 @@ array_foreach(_position_and_velocity_query, function(_entity) {
     var _velocity_vector = _entity[2].vector;
     
     with (_object) {
+        var _collided = false;
+        
         if (place_meeting(_position_vector.x, _position_vector.y + _velocity_vector.y * DELTA_SECONDS, p_collider)) {
             while (!place_meeting(_position_vector.x, _position_vector.y + sign(_velocity_vector.y), p_collider)) {
                 _position_vector.y += sign(_velocity_vector.y);
             }
             
             _velocity_vector.y = 0.0;
+            _collided = true;
         }
         
         if (place_meeting(_position_vector.x + _velocity_vector.x * DELTA_SECONDS, _position_vector.y, p_collider)) {
@@ -55,12 +110,42 @@ array_foreach(_position_and_velocity_query, function(_entity) {
             }
             
             _velocity_vector.x = 0.0;
+            _collided = true;
+        }
+        
+        if (_collided) {
+            array_push(_object.collision_events, {
+                object: p_collider,
+                position: new vec2(x, y),
+            });
         }
     }
     
     _entity[1].vector = _position_vector.add(_velocity_vector.multiply_by_scalar(DELTA_SECONDS));
 });
 
+
+// --- Destroy on Collision ---
+var _position_query = query([DestroyOnCollision]);
+array_foreach(_position_query, function(_entity) {
+    var _object = _entity[0];
+    var _destroy_on_collision = _entity[1];
+    
+    with (_object) {
+        for (var _event_index = 0; _event_index < array_length(collision_events); _event_index++) {
+            var _event = collision_events[_event_index];
+            
+            if (_event.object == _destroy_on_collision.collision_against) {
+                instance_destroy();
+                return;
+            }
+        }
+        
+        if (place_meeting(x, y, _destroy_on_collision.collision_against)) {
+            instance_destroy();
+        }
+    }
+});
 
 // ---- Apply positions ----
 var _position_query = query([Position2D]);
@@ -72,4 +157,18 @@ array_foreach(_position_query, function(_entity) {
         y = _entity[1].vector.y;
     }
 });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

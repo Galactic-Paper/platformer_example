@@ -30,6 +30,7 @@
   },
   "name":"platformer_example",
   "resources":[
+    {"id":{"name":"o_camera","path":"objects/o_camera/o_camera.yy",},},
     {"id":{"name":"o_enemy","path":"objects/o_enemy/o_enemy.yy",},},
     {"id":{"name":"o_game_processor","path":"objects/o_game_processor/o_game_processor.yy",},},
     {"id":{"name":"o_player","path":"objects/o_player/o_player.yy",},},
