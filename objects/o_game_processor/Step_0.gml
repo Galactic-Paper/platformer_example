@@ -94,6 +94,7 @@ array_foreach(_position_and_velocity_query, function(_entity) {
     
     with (_object) {
         var _collided = false;
+        var previous_velocity = variable_clone(_velocity_vector);
         
         if (place_meeting(_position_vector.x, _position_vector.y + _velocity_vector.y * DELTA_SECONDS, p_collider)) {
             while (!place_meeting(_position_vector.x, _position_vector.y + sign(_velocity_vector.y), p_collider)) {
@@ -117,6 +118,7 @@ array_foreach(_position_and_velocity_query, function(_entity) {
             array_push(_object.collision_events, {
                 object: p_collider,
                 position: new vec2(x, y),
+                velocity: previous_velocity,
             });
         }
     }
@@ -124,6 +126,23 @@ array_foreach(_position_and_velocity_query, function(_entity) {
     _entity[1].vector = _position_vector.add(_velocity_vector.multiply_by_scalar(DELTA_SECONDS));
 });
 
+var _slammer_query = query([Slammer, Position2D]);
+array_foreach(_slammer_query, function(_entity) {
+    var _object = _entity[0];
+    var _slammer = _entity[1];
+    var _position = _entity[2];
+    
+    with (_object) {
+        for (var _event_index = 0; _event_index < array_length(collision_events); _event_index++) {
+            var _event = collision_events[_event_index];
+            
+            if (_event.velocity.y > _slammer.required_vertical_velocity) {
+                instance_create_depth(_position.vector.x, _position.vector.y, -1, o_slam);
+                o_camera.shake(1.0);
+            }
+        }
+    }
+});
 
 // --- Destroy on Collision ---
 var _position_query = query([DestroyOnCollision]);

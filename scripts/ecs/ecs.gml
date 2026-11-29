@@ -34,6 +34,10 @@ function Lifetime(_data) : Component(_data) constructor {
     elapsed = 0.0;
 }
 
+function Slammer(_data) : Component(_data) constructor {
+    required_vertical_velocity = _data.required_vertical_velocity;
+}
+
 // --- Flags ---
 function Flag() constructor {}
 function Controlled() : Flag() constructor {}

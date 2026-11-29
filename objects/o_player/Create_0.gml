@@ -9,9 +9,11 @@ insert_component(Shooter, {
     shoot_force: 300,
 });
 insert_component(Jumper, { jump_force: 450, max_jumps: 1 });
+insert_component(Slammer, { required_vertical_velocity: 600 });
+
 
 insert_flag(Controlled);
 insert_flag(Recoil);
 
 
-
+o_camera.follow = self;
