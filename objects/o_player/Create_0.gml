@@ -10,6 +10,7 @@ insert_component(Shooter, {
 });
 insert_component(Jumper, { jump_force: 450, max_jumps: 1 });
 insert_component(Slammer, { required_vertical_velocity: 600 });
+insert_component(HorizontalMovement, { movement_speed: 200.0 });
 
 
 insert_flag(Controlled);

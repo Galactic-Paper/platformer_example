@@ -1,22 +1,22 @@
 
 
 // ---- Input ----
-var _controlled_query = query([Velocity2D, Position2D, Shooter, Jumper], [Controlled]);
+var _controlled_query = query([Shooter, Jumper, HorizontalMovement], [Controlled]);
 array_foreach(_controlled_query, function(_entity) {
-    var _jump_force = 300.0;
-    var _movement_speed = 200.0;
-    
-    var _velocity_vector = _entity[1].vector;
-    var _position_vector = _entity[2].vector;
-    var _shooter = _entity[3];
-    var _jumper = _entity[4];
+    var _shooter = _entity[1];
+    var _jumper = _entity[2];
+    var _horizontal_movement = _entity[3];
     
     var _input = keyboard_get_input_vector(ord("A"), ord("D"), ord("W"), ord("S"));
-    _velocity_vector.x = _input.x * _movement_speed;
+    
+    _horizontal_movement.horizontal_movement_ratio = _input.x;
     
     _jumper.wants_to_jump = keyboard_check_pressed(vk_space);
+    _jumper.cancel_jump = !keyboard_check(vk_space);
     
     _shooter.wants_to_shoot = keyboard_check(ord("W"));
+    
+    _shooter.direction = lerp(_shooter.direction, -pi * 0.5 + _input.x, 1.0 - power(0.0001, DELTA_SECONDS));
 });
 
 var _jumper_query = query([Jumper, Velocity2D]);
@@ -33,8 +33,24 @@ array_foreach(_jumper_query, function(_entity) {
     if (_jumper.wants_to_jump and _jumper.current_jumps > 0) {
         _jumper.current_jumps -= 1;
         _velocity.vector.y = -_jumper.jump_force;
+    } else if (_jumper.cancel_jump) {
+        _velocity.vector.y = max(_velocity.vector.y, -200);
     }
     
+});
+
+
+var _horizontal_movement_query = query([HorizontalMovement, Velocity2D]);
+array_foreach(_horizontal_movement_query, function(_entity) {
+    var _horizontal_movement = _entity[1];
+    var _velocity = _entity[2];
+    
+    var _grounded = true;
+    // with (_entity[0]) {
+    //     _grounded = place_meeting(x, y + 1, p_collider)
+    // }
+    
+    _velocity.vector.x = lerp(_velocity.vector.x, (_grounded ? _horizontal_movement.horizontal_movement_ratio : 0.0) * _horizontal_movement.movement_speed, 1.0 - power(0.00001, DELTA_SECONDS));
 });
 
 var _shooter_query = query([Shooter, Position2D]);
@@ -46,13 +62,17 @@ array_foreach(_shooter_query, function(_entity) {
     
     _shooter.elapsed += DELTA_SECONDS;
     if (_shooter.wants_to_shoot and _shooter.elapsed >= _shooter.cooldown) {
-        instance_create_depth(_position.vector.x, _position.vector.y, 0, _shooter.object);
+        var _projectile = instance_create_depth(_position.vector.x, _position.vector.y - 8, 0, _shooter.object);
+        
+        var _velocity = _projectile.get_component(Velocity2D);
+        _velocity.vector.x = cos(_shooter.direction) * _shooter.shoot_force;
+        _velocity.vector.y = sin(_shooter.direction) * _shooter.shoot_force;
+        
         _shooter.elapsed = 0.0;
         
         _shooter.shot_this_frame = true;
     }
 });
-
 
 var _recoil_query = query([Shooter, Velocity2D], [Recoil]);
 array_foreach(_recoil_query, function(_entity) {
@@ -145,8 +165,8 @@ array_foreach(_slammer_query, function(_entity) {
 });
 
 // --- Destroy on Collision ---
-var _position_query = query([DestroyOnCollision]);
-array_foreach(_position_query, function(_entity) {
+var _destroy_on_collision_query = query([DestroyOnCollision]);
+array_foreach(_destroy_on_collision_query, function(_entity) {
     var _object = _entity[0];
     var _destroy_on_collision = _entity[1];
     

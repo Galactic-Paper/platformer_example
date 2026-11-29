@@ -8,4 +8,8 @@ function insert_flag(_component_type) {
 }
 
 
+function get_component(_component_type) {
+    return component_map[$ script_get_name(_component_type)];
+}
+
 collision_events = [];

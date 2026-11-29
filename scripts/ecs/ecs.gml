@@ -16,27 +16,35 @@ function Shooter(_data) : Component(_data) constructor {
     shot_this_frame = false;
 }
 
-function Jumper(_data) : Component(_data) constructor {
-    jump_force = _data.jump_force;
-    max_jumps = _data.max_jumps;
-    
-    current_jumps = max_jumps;
-    wants_to_jump = false;
-}
-
 function DestroyOnCollision(_data) : Component(_data) constructor {
     collision_against = _data.collision_against;
 }
-
 
 function Lifetime(_data) : Component(_data) constructor {
     maximum = _data.maximum;
     elapsed = 0.0;
 }
 
+// --- Moveset ---
+function Jumper(_data) : Component(_data) constructor {
+    jump_force = _data.jump_force;
+    max_jumps = _data.max_jumps;
+    
+    current_jumps = max_jumps;
+    wants_to_jump = false;
+    
+    cancel_jump = false;
+}
+
 function Slammer(_data) : Component(_data) constructor {
     required_vertical_velocity = _data.required_vertical_velocity;
 }
+
+function HorizontalMovement(_data) : Component(_data) constructor {
+    movement_speed = _data.movement_speed;
+    horizontal_movement_ratio = 0.0;
+}
+
 
 // --- Flags ---
 function Flag() constructor {}
@@ -53,7 +61,6 @@ function Position2D(_data) : Component(_data) constructor {
 function Velocity2D(_data) : Component(_data) constructor {
     vector = new vec2(_data.x, _data.y);
 }
-
 
 // --- Ultility ---
 function query(_component_types, _with = [], _without = []) {
