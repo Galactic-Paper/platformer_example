@@ -1,3 +1,4 @@
+function Flag() constructor {};
 
 function Component(_data) constructor {}
 
@@ -45,12 +46,23 @@ function HorizontalMovement(_data) : Component(_data) constructor {
     horizontal_movement_ratio = 0.0;
 }
 
+function Floating() : Flag() constructor {};
+function Recoil() : Flag() constructor {};
+function Controlled() : Flag() constructor {};
 
-// --- Flags ---
-function Flag() constructor {}
-function Controlled() : Flag() constructor {}
-function Floating() : Flag() constructor {}
-function Recoil() : Flag() constructor {}
+// --- Damage and Attack ---
+
+function Hazard(_data) : Component(_data) constructor {
+	damage = _data.damage;
+}
+
+function Health(_data) : Component(_data) constructor {
+	maximum = _data.maximum;
+	current = maximum;
+}
+
+function PlayerOwned() : Flag() constructor {};
+function EnemyOwned() : Flag() constructor {};
 
 
 // --- Vectors ---

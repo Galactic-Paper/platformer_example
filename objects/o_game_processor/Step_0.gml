@@ -1,4 +1,8 @@
 
+// May be useful for all queries:
+var _damageable_enemies = query([Health], [EnemyOwned]);
+var _damageable_players = query([Health], [PlayerOwned]);
+
 
 // ---- Input ----
 var _controlled_query = query([Shooter, Jumper, HorizontalMovement], [Controlled]);
@@ -57,6 +61,7 @@ array_foreach(_horizontal_movement_query, function(_entity) {
 
 var _shooter_query = query([Shooter, Position2D]);
 array_foreach(_shooter_query, function(_entity) {
+    var _instance = _entity[0];
     var _shooter = _entity[1];
     var _position = _entity[2];
     
@@ -65,6 +70,11 @@ array_foreach(_shooter_query, function(_entity) {
     _shooter.elapsed += DELTA_SECONDS;
     if (_shooter.wants_to_shoot and _shooter.elapsed >= _shooter.cooldown) {
         var _projectile = instance_create_depth(_position.vector.x, _position.vector.y - 8, 0, _shooter.object);
+        if (has_all_components(_instance, [PlayerOwned])) {
+            _projectile.insert_component(PlayerOwned);
+        } else {
+            _projectile.insert_component(EnemyOwned);
+        }
         
         var _velocity = _projectile.get_component(Velocity2D);
         _velocity.vector.x = cos(_shooter.direction) * _shooter.shoot_force;
