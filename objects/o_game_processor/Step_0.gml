@@ -14,9 +14,9 @@ array_foreach(_controlled_query, function(_entity) {
     _jumper.wants_to_jump = keyboard_check_pressed(vk_space);
     _jumper.cancel_jump = !keyboard_check(vk_space);
     
-    _shooter.wants_to_shoot = keyboard_check(ord("W"));
+    _shooter.wants_to_shoot = keyboard_check(ord("W")) or keyboard_check(ord("S"));
     
-    _shooter.direction = lerp(_shooter.direction, -pi * 0.5 + _input.x, 1.0 - power(0.0001, DELTA_SECONDS));
+    _shooter.direction = lerp(_shooter.direction, -pi * 0.5 + _input.x - pi * max(_input.y, 0.0), 1.0 - power(0.0001, DELTA_SECONDS));
 });
 
 var _jumper_query = query([Jumper, Velocity2D]);
