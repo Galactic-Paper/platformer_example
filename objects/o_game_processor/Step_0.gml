@@ -16,7 +16,9 @@ array_foreach(_controlled_query, function(_entity) {
     
     _shooter.wants_to_shoot = keyboard_check(ord("W")) or keyboard_check(ord("S"));
     
-    _shooter.direction = lerp(_shooter.direction, -pi * 0.5 + _input.x - pi * max(_input.y, 0.0), 1.0 - power(0.0001, DELTA_SECONDS));
+    if (_shooter.wants_to_shoot) {
+        _shooter.direction = lerp(_shooter.direction, -pi * 0.5 + _input.x - pi * max(_input.y, 0.0), 1.0 - power(0.0001, DELTA_SECONDS));
+    }
 });
 
 var _jumper_query = query([Jumper, Velocity2D]);
@@ -97,21 +99,19 @@ array_foreach(_lifetime_query, function(_entity) {
 
 
 // ---- Systems ----
-var _spawner_query = query([Spawner]);
+var _spawner_query = query([Spawner, Position2D]);
 array_foreach(_spawner_query, function(_entity) {
     var _spawner = _entity[1];
+    var _position = _entity[2];
     
     if (!_spawner.active) return;
     
-    _spawner.elapsed = DELTA_SECONDS;
+    _spawner.elapsed += DELTA_SECONDS;
     if (_spawner.elapsed < _spawner.cooldown) return;
     
     _spawner.elapsed -= _spawner.cooldown;
     var _object = array_pick_random(_spawner.pool);
-    instance_create_depth(0, 0, 0, _object);
-    
-    show_debug_message("Spawn");
-    
+    instance_create_depth(_position.vector.x, _position.vector.y, 0, _object);
 });
 
 // ---- Apply gravity ----
