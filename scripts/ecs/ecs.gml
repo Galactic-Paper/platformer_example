@@ -62,6 +62,15 @@ function Velocity2D(_data) : Component(_data) constructor {
     vector = new vec2(_data.x, _data.y);
 }
 
+
+// --- Systems ---
+function Spawner(_data) : Component(_data) constructor {
+	pool = _data.pool;
+	cooldown = _data.cooldown;
+	elapsed = 0.0;
+	active = true;
+}
+
 // --- Ultility ---
 function query(_component_types, _with = [], _without = []) {
     var _result = [];

@@ -96,6 +96,24 @@ array_foreach(_lifetime_query, function(_entity) {
 });
 
 
+// ---- Systems ----
+var _spawner_query = query([Spawner]);
+array_foreach(_spawner_query, function(_entity) {
+    var _spawner = _entity[1];
+    
+    if (!_spawner.active) return;
+    
+    _spawner.elapsed = DELTA_SECONDS;
+    if (_spawner.elapsed < _spawner.cooldown) return;
+    
+    _spawner.elapsed -= _spawner.cooldown;
+    var _object = array_pick_random(_spawner.pool);
+    instance_create_depth(0, 0, 0, _object);
+    
+    show_debug_message("Spawn");
+    
+});
+
 // ---- Apply gravity ----
 var _velocity_query = query([Velocity2D], [], [Floating]);
 array_foreach(_velocity_query, function(_entity) {
