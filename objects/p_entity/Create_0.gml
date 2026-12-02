@@ -12,4 +12,12 @@ function get_component(_component_type) {
     return component_map[$ script_get_name(_component_type)];
 }
 
+function add_collision_event(_object, _position, _with_velocity = new vec2(0.0, 0.0)) {
+    array_push(collision_events, {
+        object: _object,
+        position: _position,
+        velocity: _with_velocity,
+    });
+} 
+
 collision_events = [];

@@ -187,7 +187,7 @@ array_foreach(_position_and_velocity_query, function(_entity) {
     
     with (_object) {
         var _collided = false;
-        var previous_velocity = variable_clone(_velocity_vector);
+        var _previous_velocity = variable_clone(_velocity_vector);
         
         if (place_meeting(_position_vector.x, _position_vector.y + _velocity_vector.y * DELTA_SECONDS, p_collider)) {
             while (!place_meeting(_position_vector.x, _position_vector.y + sign(_velocity_vector.y), p_collider)) {
@@ -208,11 +208,7 @@ array_foreach(_position_and_velocity_query, function(_entity) {
         }
         
         if (_collided) {
-            array_push(_object.collision_events, {
-                object: p_collider,
-                position: new vec2(x, y),
-                velocity: previous_velocity,
-            });
+            add_collision_event(p_collider, new vec2(x, y), _previous_velocity);
         }
     }
     
