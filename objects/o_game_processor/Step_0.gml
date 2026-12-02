@@ -1,8 +1,52 @@
 
+if (keyboard_check_pressed(ord("R"))) {
+    room_restart();
+    return;
+}
+
+
+
 // May be useful for all queries:
 var _damageable_enemies = query([Health], [EnemyOwned]);
 var _damageable_players = query([Health], [PlayerOwned]);
 
+// Player made hazards to damage enemies
+var _player_hazard_query = query([Hazard], [PlayerOwned]);
+for (var _player_hazard_index = 0; _player_hazard_index < array_length(_player_hazard_query); _player_hazard_index++) {
+    var _entity = _player_hazard_query[_player_hazard_index];
+    
+    var _object = _entity[0];
+    var _hazard = _entity[1];
+    
+    for (var _enemy_index = 0; _enemy_index < array_length(_damageable_enemies); _enemy_index++) {
+        var _enemy_object = _damageable_enemies[_enemy_index][0];
+        
+        with (_object) {
+            if (place_meeting(x, y, _enemy_object)) {
+                instance_destroy(_enemy_object);
+            }
+        }
+    } 
+}
+
+// Enemy made hazards to damage the player
+var _enemy_hazard_query = query([Hazard], [EnemyOwned]);
+for (var _enemy_hazard_index = 0; _enemy_hazard_index < array_length(_enemy_hazard_query); _enemy_hazard_index++) {
+    var _entity = _enemy_hazard_query[_enemy_hazard_index];
+    
+    var _object = _entity[0];
+    var _hazard = _entity[1];
+    
+    for (var _player_index = 0; _player_index < array_length(_damageable_players); _player_index++) {
+        var _player_object = _damageable_players[_player_index][0];
+        
+        with (_object) {
+            if (place_meeting(x, y, _player_object)) {
+                instance_destroy(_player_object);
+            }
+        }
+    } 
+}
 
 // ---- Input ----
 var _controlled_query = query([Shooter, Jumper, HorizontalMovement], [Controlled]);
@@ -70,10 +114,11 @@ array_foreach(_shooter_query, function(_entity) {
     _shooter.elapsed += DELTA_SECONDS;
     if (_shooter.wants_to_shoot and _shooter.elapsed >= _shooter.cooldown) {
         var _projectile = instance_create_depth(_position.vector.x, _position.vector.y - 8, 0, _shooter.object);
-        if (has_all_components(_instance, [PlayerOwned])) {
-            _projectile.insert_component(PlayerOwned);
+        
+        if (has_any_components(_instance, [PlayerOwned])) {
+            _projectile.insert_flag(PlayerOwned);
         } else {
-            _projectile.insert_component(EnemyOwned);
+            _projectile.insert_flag(EnemyOwned);
         }
         
         var _velocity = _projectile.get_component(Velocity2D);
